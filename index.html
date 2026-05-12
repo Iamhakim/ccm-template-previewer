@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CCM Template Previewer</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- ── SIDEBAR ─────────────────────────────────────────── -->
+    <aside class="sidebar">
+
+      <div class="sidebar-header">
+        <div class="logo-mark">CCM</div>
+        <div>
+          <div class="sidebar-title">Template Previewer</div>
+          <div class="sidebar-sub">Variable data publishing</div>
+        </div>
+      </div>
+
+      <!-- Template selector -->
+      <div class="section-label">Template type</div>
+      <div class="template-list" id="template-list">
+        <button class="tpl-btn active" data-key="letter" onclick="setTemplate('letter', this)">
+          <span class="tpl-icon">✉</span>
+          <span class="tpl-info">
+            <span class="tpl-name">Customer letter</span>
+            <span class="tpl-desc">Standard correspondence</span>
+          </span>
+        </button>
+        <button class="tpl-btn" data-key="statement" onclick="setTemplate('statement', this)">
+          <span class="tpl-icon">⊟</span>
+          <span class="tpl-info">
+            <span class="tpl-name">Account statement</span>
+            <span class="tpl-desc">Balance summary</span>
+          </span>
+        </button>
+        <button class="tpl-btn" data-key="welcome" onclick="setTemplate('welcome', this)">
+          <span class="tpl-icon">◈</span>
+          <span class="tpl-info">
+            <span class="tpl-name">Welcome pack</span>
+            <span class="tpl-desc">New customer onboarding</span>
+          </span>
+        </button>
+        <button class="tpl-btn" data-key="renewal" onclick="setTemplate('renewal', this)">
+          <span class="tpl-icon">↻</span>
+          <span class="tpl-info">
+            <span class="tpl-name">Renewal notice</span>
+            <span class="tpl-desc">Policy renewal</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Field inputs -->
+      <div class="section-label" style="margin-top: 24px;">Variable fields</div>
+      <div class="fields-list">
+
+        <div class="field-group">
+          <label class="field-label">Title</label>
+          <select id="f-title" onchange="render()">
+            <option>Mr</option>
+            <option>Mrs</option>
+            <option>Ms</option>
+            <option>Miss</option>
+            <option>Dr</option>
+            <option>Prof</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label">First name</label>
+            <input id="f-first" type="text" value="Catherine" oninput="render()" placeholder="First name">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Surname</label>
+            <input id="f-last" type="text" value="Milsom" oninput="render()" placeholder="Surname">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Address line 1</label>
+          <input id="f-a1" type="text" value="3 Naishes Avenue" oninput="render()" placeholder="Street address">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Address line 2</label>
+          <input id="f-a2" type="text" value="Peasedown St John" oninput="render()" placeholder="Town / city">
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label">County</label>
+            <input id="f-a3" type="text" value="Bath" oninput="render()" placeholder="County">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Postcode</label>
+            <input id="f-post" type="text" value="BA2 8TF" oninput="render()" placeholder="Postcode">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Reference number</label>
+          <input id="f-ref" type="text" value="DWP-2026-83511" oninput="render()" placeholder="e.g. DWP-2026-83511">
+        </div>
+
+        <div class="field-group" id="amount-wrap" style="display:none">
+          <label class="field-label">Amount (£)</label>
+          <input id="f-amount" type="number" value="247.50" step="0.01" oninput="render()" placeholder="0.00">
+        </div>
+
+        <div class="field-group" id="date-due-wrap" style="display:none">
+          <label class="field-label">Due date</label>
+          <input id="f-due" type="date" oninput="render()">
+        </div>
+
+      </div>
+
+      <!-- Validation summary -->
+      <div class="validation-box" id="validation-box">
+        <div class="val-title">Field status</div>
+        <div id="val-list"></div>
+      </div>
+
+    </aside>
+
+    <!-- ── MAIN AREA ───────────────────────────────────────── -->
+    <main class="main">
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <span class="toolbar-label">Preview</span>
+          <span class="tpl-badge" id="tpl-badge">Customer letter</span>
+          <span class="var-count" id="var-count"></span>
+        </div>
+        <div class="toolbar-right">
+          <button class="tool-btn" onclick="clearAllFields()" title="Clear all fields">Clear fields</button>
+          <button class="tool-btn" onclick="resetFields()" title="Reset to defaults">Reset</button>
+          <button class="tool-btn primary" onclick="window.print()" title="Print preview">Print</button>
+        </div>
+      </div>
+
+      <!-- Paper preview -->
+      <div class="paper-wrap">
+        <div class="paper" id="paper">
+          <div class="letter-output" id="letter-output"></div>
+        </div>
+        <div class="paper-footer">
+          <span id="field-status-bar"></span>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <script src="templates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
